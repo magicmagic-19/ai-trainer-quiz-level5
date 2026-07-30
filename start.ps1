@@ -60,10 +60,13 @@ Write-Host "  下次刷题直接双击 start.bat。" -ForegroundColor Yellow
 Write-Host ""
 
 # 先启动 HTTP 服务（后台），避免竞态条件导致浏览器先于服务器打开
+# Start-Job 不继承当前工作目录，必须显式传入并 Set-Location
+$ScriptDir = $PSScriptRoot
 $serverJob = Start-Job -ScriptBlock {
-    param($cmd, $port)
+    param($cmd, $port, $dir)
+    Set-Location $dir
     & $cmd -m http.server $port --bind 127.0.0.1
-} -ArgumentList $pycmd, $PORT
+} -ArgumentList $pycmd, $PORT, $ScriptDir
 
 Start-Sleep -Milliseconds 500
 
